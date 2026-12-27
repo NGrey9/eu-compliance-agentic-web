@@ -1,0 +1,115 @@
+{
+  "brand": "CRAGuard ENISA 24h Peer Node",
+  "spec_profile": "worldwide-agentic-web-mvp-0.3",
+  "networks": [
+    {
+      "name": "cra_triage",
+      "front_man": "enisa_triage_lead",
+      "hocon": "./networks/cra_triage.network.json",
+      "description": "Scores CycloneDX and SPDX SBOM readiness under EU Cyber Resilience Act (Regulation EU 2024/2847), computes exact ENISA Article 14 24h/72h/14d reporting deadlines, seals visitor-confirmed advisory dossiers, and consults the EUFlow XRechnung peer after visitor consent.",
+      "tags": [
+        "agentified-website",
+        "eu-compliance",
+        "eu-cra",
+        "enisa-24h",
+        "sbom",
+        "mvp-0.3"
+      ],
+      "sample_queries": [
+        "Score our CycloneDX 1.6 SBOM for EU CRA Annex I readiness and list missing controls.",
+        "Compute the exact ENISA 24h early warning, 72h notification, and 14-day final report deadlines for CVE-2026-41902 discovered today.",
+        "Lock an immutable ENISA Article 14 advisory dossier for CVE-2026-41902.",
+        "Ask the federated EUFlow XRechnung peer to verify the supplier's Leitweg-ID and e-invoice profile."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "supported_providers": [
+      "https://api.otari.ai/api/v1",
+      "https://eu.api.otari.ai/api/v1",
+      "https://api.openai.com/v1",
+      "https://openrouter.ai/api/v1",
+      "https://generativelanguage.googleapis.com/v1beta/openai",
+      "https://api.anthropic.com/v1",
+      "https://api.groq.com/openai/v1",
+      "https://api.mistral.ai/v1",
+      "https://api.deepseek.com/v1",
+      "https://api.x.ai/v1",
+      "https://api.together.xyz/v1",
+      "https://api.fireworks.ai/inference/v1",
+      "https://router.huggingface.co/v1"
+    ]
+  },
+  "allowed_peers": [
+    "https://ngrey9.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only the federated EUComplianceMesh origins listed in allowed_peers, and requires explicit visitor approval on a consent card before any cross-origin fetch or delegation."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cra_triage",
+    "front_man": "enisa_triage_lead",
+    "available": false,
+    "reason": "Static browser-native bundle; grounded capabilities run directly in the visitor browser via registered site actions and the cross-origin action bridge."
+  },
+  "theme": {
+    "primary": "#0b6e4f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cra_triage",
+        "front_man": "enisa_triage_lead",
+        "aliases": [
+          "cra_triage",
+          "enisa_triage_lead"
+        ],
+        "url": "cra_triage"
+      }
+    ],
+    "imports": [
+      {
+        "slot": "consult_invoice_peer",
+        "default_url": "https://ngrey9.github.io/eu-compliance-agentic-web/invoice-node/invoice_compliance",
+        "label": "EUFlow XRechnung 3.0.2 Node"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "score_sbom_readiness",
+      "compute_enisa_deadlines",
+      "lock_advisory_dossier"
+    ],
+    "effects": {
+      "read": [
+        "score_sbom_readiness",
+        "compute_enisa_deadlines"
+      ],
+      "irreversible": [
+        "lock_advisory_dossier"
+      ]
+    }
+  }
+}

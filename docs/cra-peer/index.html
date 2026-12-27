@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https://api.otari.ai https://eu.api.otari.ai https://api.openai.com https://openrouter.ai https://generativelanguage.googleapis.com https://api.anthropic.com https://api.groq.com https://api.mistral.ai https://api.deepseek.com https://api.x.ai https://api.together.xyz https://api.fireworks.ai https://router.huggingface.co https://ngrey9.github.io http://127.0.0.1:* http://localhost:*;">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6e4f'/%3E%3Cpath d='M16 6l9 4v6c0 5-3.8 8.8-9 10-5.2-1.2-9-5-9-10v-6l9-4z' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <title>CRAGuard ENISA 24h Peer — Open Agentic Web Compliance Node</title>
+</head>
+<body class="theme-cra">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">CRA</span>
+        <div>
+          <h1>CRAGuard ENISA 24h Peer Node</h1>
+          <p class="subtitle">Federated Open Agentic Web MVP 0.3 &middot; EU Cyber Resilience Act (EU 2024/2847) SBOM &amp; Article 14 Triage</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="mode-badge" class="badge badge-sim">Zero-Key Local Simulator</span>
+        <nav class="nav-links" aria-label="Mesh Navigation">
+          <a href="./agent-manifest.json" target="_blank" rel="noopener">Manifest</a>
+          <a href="./networks/cra_triage.network.json" target="_blank" rel="noopener">Network JSON</a>
+          <a href="../invoice-node/index.html">&larr; EUFlow Invoice Node</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="card byok-card" aria-labelledby="byok-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="byok-heading">Pluggable Inference (BYOK — Mozilla Otari &amp; OpenAI-Compatible Routers)</h2>
+          <p class="card-desc">Keys remain strictly in your browser and go only to your chosen LLM router in the Authorization header — never to peer sites, URLs, or telemetry.</p>
+        </div>
+        <span class="pill pill-info">direct_byok: true</span>
+      </div>
+      <form id="byok-form" class="byok-form" autocomplete="off">
+        <div class="byok-grid">
+          <label class="field">
+            <span>Provider</span>
+            <select id="byok-provider" name="provider" aria-label="LLM Provider"></select>
+          </label>
+          <label class="field">
+            <span>API Key (Otari / BYOK)</span>
+            <input id="byok-key" name="api_key" type="password" data-agent-check="key" placeholder="otk_... or sk-..." autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Router Base URL</span>
+            <input id="byok-router-url" name="router_url" type="url" placeholder="https://api.otari.ai/api/v1" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Model ID</span>
+            <input id="byok-model" name="model_id" type="text" placeholder="alibaba/qwen3.8-flash" spellcheck="false">
+          </label>
+        </div>
+        <div class="byok-actions">
+          <button id="byok-save" type="submit" class="btn btn-primary" data-agent-check="key-save">Save and Start</button>
+          <button id="byok-clear" type="button" class="btn btn-ghost">Clear Key</button>
+          <span id="byok-status" class="status-note">Ready for BYOK key or Zero-Key Simulator.</span>
+        </div>
+      </form>
+    </section>
+
+    <div class="main-grid">
+      <section class="card chat-card" aria-labelledby="chat-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="chat-heading">Multi-Agent ENISA Triage Console</h2>
+            <p class="card-desc">Front agent: <code>enisa_triage_lead</code> &rarr; sub-agent: <code>advisory_seal_specialist</code> &rarr; federated peer: <code>consult_invoice_peer</code></p>
+          </div>
+          <span class="pill pill-ok">MVP Profile 0.3</span>
+        </div>
+
+        <div class="ns-action-status">
+          <span class="ns-action-list">Actions: score sbom readiness, compute enisa deadlines, lock advisory dossier (asks you first)</span>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-label="Agent conversation"></div>
+
+        <div class="sample-bar" aria-label="Quick compliance prompts">
+          <button type="button" class="chip" data-sample-prompt="Score the loaded CycloneDX 1.6 SBOM for EU CRA Annex I readiness.">Score SBOM Readiness</button>
+          <button type="button" class="chip" data-sample-prompt="Compute ENISA 24h early warning, 72h notification, and 14d deadlines for CVE-2026-41902.">Compute ENISA 24h Clock</button>
+          <button type="button" class="chip" data-sample-prompt="Lock an immutable ENISA Article 14 advisory dossier for CVE-2026-41902.">Lock Advisory Dossier (P4 Gate)</button>
+          <button type="button" class="chip" data-sample-prompt="Consult the federated EUFlow XRechnung peer to verify the supplier's Leitweg-ID.">Consult EUFlow Peer (P5 Gate)</button>
+        </div>
+
+        <div class="chat-composer">
+          <label for="chat-input" class="sr-only">Ask the CRAGuard ENISA agent</label>
+          <textarea id="chat-input" rows="2" data-agent-check="input" placeholder="Ask about EU CRA SBOM Annex I readiness, ENISA 24h/72h/14d deadlines, dossier locking, or EUFlow peer verification..."></textarea>
+          <button id="chat-send" type="button" class="btn btn-primary" data-agent-check="send">Send</button>
+        </div>
+      </section>
+
+      <section class="card workbench-card" aria-labelledby="wb-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="wb-heading">Deterministic EU CRA &amp; ENISA 24h Workbench</h2>
+            <p class="card-desc">Inspect CycloneDX/SPDX SBOM JSON &amp; Article 14 reporting clocks directly. Same grounded handlers as the agents.</p>
+          </div>
+          <span class="pill pill-info">8 Annex I Controls</span>
+        </div>
+
+        <label class="field">
+          <span>CycloneDX 1.6 / SPDX 2.3 SBOM JSON</span>
+          <textarea id="sbom-input" class="code-area" rows="8" spellcheck="false"></textarea>
+        </label>
+
+        <div class="wb-row">
+          <label class="field">
+            <span>CVE Identifier</span>
+            <input id="cve-input" type="text" placeholder="CVE-2026-41902" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Awareness UTC (Art. 14 Clock Start)</span>
+            <input id="awareness-input" type="text" placeholder="2027-01-08T08:00:00Z" spellcheck="false">
+          </label>
+        </div>
+
+        <div class="wb-row">
+          <label class="field">
+            <span>Lead Member State CSIRT</span>
+            <select id="member-state-select" aria-label="Member State CSIRT">
+              <option value="DE">DE — BSI CERT-Bund</option>
+              <option value="FR">FR — ANSSI CERT-FR</option>
+              <option value="NL">NL — NCSC-NL</option>
+              <option value="ES">ES — INCIBE-CERT</option>
+              <option value="IT">IT — CSIRT Italia</option>
+              <option value="IE">IE — NCSC Ireland</option>
+              <option value="SE">SE — CERT-SE</option>
+              <option value="EU">EU — ENISA SRP</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Browser-Local Peer Override (Optional)</span>
+            <div class="inline-group">
+              <input id="peer-override-url" type="url" placeholder="http://127.0.0.1:8091/invoice_compliance" spellcheck="false">
+              <button id="peer-override-save" type="button" class="btn btn-secondary">Bind</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="wb-actions">
+          <button id="wb-score-sbom" type="button" class="btn btn-secondary">Score SBOM (Read)</button>
+          <button id="wb-enisa-deadlines" type="button" class="btn btn-secondary">ENISA 24h Deadlines (Read)</button>
+          <button id="wb-lock-dossier" type="button" class="btn btn-danger">Lock Advisory Dossier (Irreversible)</button>
+          <button id="wb-consult-peer" type="button" class="btn btn-secondary">Consult EUFlow Peer</button>
+        </div>
+
+        <div id="wb-output" class="wb-output" aria-live="polite">
+          <p class="muted">Run any grounded CRA readiness action above to view deterministic JSON findings.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="inspector-grid">
+      <section class="card" aria-labelledby="sly-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="sly-heading">Private Context Firewall (<code>sly_data</code>)</h2>
+            <p class="card-desc">Deny-by-default boundary enforcement (§2.1 &amp; §5). Zero-day PoCs and PSIRT tokens never leave this tab.</p>
+          </div>
+          <span class="pill pill-ok">Deny-by-Default</span>
+        </div>
+        <div class="sly-columns">
+          <div>
+            <h3 class="sly-title">Explicitly Allowed Downstream</h3>
+            <ul id="sly-allowed-list" class="sly-list"></ul>
+          </div>
+          <div>
+            <h3 class="sly-title">Blocked / Tab-Local Only</h3>
+            <ul id="sly-blocked-list" class="sly-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="receipt-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="receipt-heading">SHA-256 Compliance Receipts &amp; Telemetry</h2>
+            <p class="card-desc">Observable execution trace &amp; tamper-evident Web Crypto digests (zero secrets logged).</p>
+          </div>
+          <button id="export-receipts" type="button" class="btn btn-ghost">Export JSON</button>
+        </div>
+        <ul id="receipt-list" class="receipt-list"></ul>
+        <h3 class="sly-title">Live Runtime Events</h3>
+        <ul id="telemetry-log" class="telemetry-log"></ul>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="confirm-dialog" class="modal-dialog" aria-labelledby="confirm-title">
+    <div class="modal-header">
+      <span class="pill pill-danger">IRREVERSIBLE ACTION GATE (P4)</span>
+      <h2 id="confirm-title">Confirm Irreversible Action</h2>
+      <p id="confirm-subtitle" class="card-desc"></p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <strong>Destination Origin:</strong>
+        <code id="confirm-origin"></code>
+      </div>
+      <div class="modal-row">
+        <strong>Exact Arguments to Execute:</strong>
+        <dl id="confirm-args" class="args-list"></dl>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="confirm-cancel" type="button" class="btn btn-ghost" data-d="decline">Cancel</button>
+      <button id="confirm-approve" type="button" class="btn btn-danger">Confirm &amp; Lock</button>
+    </div>
+  </dialog>
+
+  <dialog id="consent-dialog" class="modal-dialog" aria-labelledby="consent-title">
+    <div class="modal-header">
+      <span class="pill pill-warn">FEDERATED PEER CONSENT CARD (P5)</span>
+      <h2 id="consent-title">Consent Required</h2>
+      <p class="card-desc">Approve before this browser fetches the peer site's manifest or network definition (§3.2).</p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <strong>Peer Origin:</strong>
+        <code id="consent-origin"></code>
+      </div>
+      <div class="modal-row">
+        <strong>Target Network:</strong>
+        <code id="consent-network"></code>
+      </div>
+      <div class="modal-row">
+        <strong>Request Text (max 140 chars shown):</strong>
+        <p id="consent-request" class="consent-quote"></p>
+      </div>
+      <div class="modal-row">
+        <strong>Allowed <code>sly_data</code> Fields:</strong>
+        <code id="consent-sly-allowed"></code>
+      </div>
+      <div class="modal-row">
+        <strong>Blocked / Never Sent:</strong>
+        <code id="consent-sly-blocked"></code>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="consent-decline" type="button" class="btn btn-ghost" data-d="decline">Decline</button>
+      <button id="consent-allow" type="button" class="btn btn-primary">Allow Once</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

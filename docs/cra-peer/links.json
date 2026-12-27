@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "cra_triage": {
+      "consult_invoice_peer": "https://ngrey9.github.io/eu-compliance-agentic-web/invoice-node/invoice_compliance"
+    }
+  }
+}

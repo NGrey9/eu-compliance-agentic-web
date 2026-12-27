@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Ccircle cx='11' cy='16' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./portal.css">
+  <title>EUComplianceMesh — Federated Peer-to-Peer Open Agentic Web (MVP Profile 0.3)</title>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">OPEN AGENTIC WEB CHALLENGE 2027 &middot; MVP PROFILE 0.3</p>
+      <h1>EUComplianceMesh</h1>
+      <p class="lead">Two independently published, CORS-enabled, browser-native Agentic Websites that compose peer-to-peer with visitor BYOK (Mozilla Otari &amp; 13 providers), deny-by-default <code>sly_data</code> firewalls, and explicit human confirmation gates.</p>
+      <div class="hero-cta">
+        <a class="cta cta-invoice" href="./invoice-node/index.html">Launch Site 1: EUFlow XRechnung 3.0.2</a>
+        <a class="cta cta-cra" href="./cra-peer/index.html">Launch Site 2: CRAGuard ENISA 24h Peer</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="node-grid" aria-label="Federated Agentic Nodes">
+      <article class="node-card">
+        <span class="tag tag-invoice">SITE 1 &middot; FINANCE &amp; TAX COMPLIANCE</span>
+        <h2>EUFlow XRechnung 3.0.2 Node</h2>
+        <p>Audits German EN 16931 / XRechnung 3.0.2 UBL &amp; CII XML invoices against 10 deterministic KoSIT rules, verifies Leitweg-IDs via ISO 7064 Mod 97-10, seals confirmed TypeCode 381 credit notes behind a <code>P4</code> confirmation dialog, and delegates CRA supplier checks to CRAGuard behind a <code>P5</code> consent card.</p>
+        <ul class="meta-list">
+          <li><strong>Network:</strong> <code>invoice_compliance</code> (front_man: <code>xrechnung_auditor</code>)</li>
+          <li><strong>Agents:</strong> <code>xrechnung_auditor</code>, <code>credit_note_specialist</code></li>
+          <li><strong>Grounded Actions:</strong> <code>audit_xrechnung_xml</code>, <code>check_leitweg_id</code>, <code>issue_credit_note_draft</code> (irreversible)</li>
+          <li><strong>Peer Link:</strong> <code>consult_cra_peer</code> &rarr; <code>cra-peer/cra_triage</code></li>
+        </ul>
+        <div class="node-links">
+          <a href="./invoice-node/index.html">Open App</a>
+          <a href="./invoice-node/agent-manifest.json">agent-manifest.json</a>
+          <a href="./invoice-node/networks/invoice_compliance.network.json">network.json</a>
+        </div>
+      </article>
+
+      <article class="node-card">
+        <span class="tag tag-cra">SITE 2 &middot; PRODUCT SECURITY &amp; ENISA</span>
+        <h2>CRAGuard ENISA 24h Peer Node</h2>
+        <p>Scores CycloneDX 1.6 / SPDX 2.3 SBOM readiness against 8 EU Cyber Resilience Act (Regulation EU 2024/2847 Annex I) controls, computes exact Article 14 24h/72h/14d CSIRT reporting deadlines, locks confirmed advisory dossiers behind a <code>P4</code> dialog, and consults EUFlow behind a <code>P5</code> consent card.</p>
+        <ul class="meta-list">
+          <li><strong>Network:</strong> <code>cra_triage</code> (front_man: <code>enisa_triage_lead</code>)</li>
+          <li><strong>Agents:</strong> <code>enisa_triage_lead</code>, <code>advisory_seal_specialist</code></li>
+          <li><strong>Grounded Actions:</strong> <code>score_sbom_readiness</code>, <code>compute_enisa_deadlines</code>, <code>lock_advisory_dossier</code> (irreversible)</li>
+          <li><strong>Peer Link:</strong> <code>consult_invoice_peer</code> &rarr; <code>invoice-node/invoice_compliance</code></li>
+        </ul>
+        <div class="node-links">
+          <a href="./cra-peer/index.html">Open App</a>
+          <a href="./cra-peer/agent-manifest.json">agent-manifest.json</a>
+          <a href="./cra-peer/networks/cra_triage.network.json">network.json</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="pillars" aria-label="Security and Interoperability Guarantees">
+      <div class="pillar">
+        <h3>Zero Key Leakage (P6 &amp; F1)</h3>
+        <p>Direct BYOK routing to Mozilla Otari (US/EU) and all 13 keyed providers. Zero API keys in public artifacts; visitor keys go exclusively in <code>Authorization</code> headers to the selected LLM router.</p>
+      </div>
+      <div class="pillar">
+        <h3>Human-Owned Gates (P4 &amp; P5)</h3>
+        <p>Every irreversible action opens a native <code>&lt;dialog&gt;</code> showing destination origin and exact arguments. Every cross-site peer contact opens a Consent Card showing origin, request text, and <code>sly_data</code> allowlist.</p>
+      </div>
+      <div class="pillar">
+        <h3>Strict CSP &amp; Zero-innerHTML</h3>
+        <p>Zero CDN dependencies, zero <code>innerHTML</code>, zero <code>eval</code>, deny-by-default private context filtering, and canonical Web Crypto SHA-256 receipts.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

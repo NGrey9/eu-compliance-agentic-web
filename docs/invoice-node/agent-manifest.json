@@ -1,0 +1,114 @@
+{
+  "brand": "EUFlow XRechnung 3.0.2 Compliance Node",
+  "spec_profile": "worldwide-agentic-web-mvp-0.3",
+  "networks": [
+    {
+      "name": "invoice_compliance",
+      "front_man": "xrechnung_auditor",
+      "hocon": "./networks/invoice_compliance.network.json",
+      "description": "Audits German EN 16931 and XRechnung 3.0.2 UBL/CII e-invoices, verifies KoSIT Leitweg-IDs with ISO 7064 Mod 97-10 check digits, drafts visitor-confirmed TypeCode 381 credit notes, and consults the federated CRAGuard ENISA peer after explicit visitor consent.",
+      "tags": [
+        "agentified-website",
+        "eu-compliance",
+        "xrechnung-3.0.2",
+        "en-16931",
+        "mvp-0.3"
+      ],
+      "sample_queries": [
+        "Audit the loaded XRechnung 3.0.2 XML invoice against KoSIT EN 16931 rules and check its totals.",
+        "Validate German public-sector Leitweg-ID 04011000-1234512345-06 and identify its Bundesland.",
+        "Prepare and issue a TypeCode 381 credit note draft for invoice INV-2027-0412 in the amount of 240.00 EUR.",
+        "Ask the federated CRAGuard ENISA peer whether our invoicing software vendor's SBOM is CRA-ready and check ENISA 24h reporting windows."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "supported_providers": [
+      "https://api.otari.ai/api/v1",
+      "https://eu.api.otari.ai/api/v1",
+      "https://api.openai.com/v1",
+      "https://openrouter.ai/api/v1",
+      "https://generativelanguage.googleapis.com/v1beta/openai",
+      "https://api.anthropic.com/v1",
+      "https://api.groq.com/openai/v1",
+      "https://api.mistral.ai/v1",
+      "https://api.deepseek.com/v1",
+      "https://api.x.ai/v1",
+      "https://api.together.xyz/v1",
+      "https://api.fireworks.ai/inference/v1",
+      "https://router.huggingface.co/v1"
+    ]
+  },
+  "allowed_peers": [
+    "https://ngrey9.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only the federated EUComplianceMesh origins listed in allowed_peers, and requires explicit visitor approval on a consent card before any cross-origin fetch or delegation."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "invoice_compliance",
+    "front_man": "xrechnung_auditor",
+    "available": false,
+    "reason": "Static browser-native bundle; grounded capabilities run directly in the visitor browser via registered site actions and the cross-origin action bridge."
+  },
+  "theme": {
+    "primary": "#0f4c81"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "invoice_compliance",
+        "front_man": "xrechnung_auditor",
+        "aliases": [
+          "invoice_compliance",
+          "xrechnung_auditor"
+        ],
+        "url": "invoice_compliance"
+      }
+    ],
+    "imports": [
+      {
+        "slot": "consult_cra_peer",
+        "default_url": "https://ngrey9.github.io/eu-compliance-agentic-web/cra-peer/cra_triage",
+        "label": "CRAGuard ENISA 24h Peer"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "audit_xrechnung_xml",
+      "check_leitweg_id",
+      "issue_credit_note_draft"
+    ],
+    "effects": {
+      "read": [
+        "audit_xrechnung_xml",
+        "check_leitweg_id"
+      ],
+      "irreversible": [
+        "issue_credit_note_draft"
+      ]
+    }
+  }
+}

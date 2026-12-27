@@ -1,0 +1,24 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cra_triage",
+      "front_man": "enisa_triage_lead",
+      "aliases": [
+        "cra_triage",
+        "enisa_triage_lead"
+      ],
+      "url": "cra_triage"
+    }
+  ],
+  "imports": [
+    {
+      "slot": "consult_invoice_peer",
+      "default_url": "https://ngrey9.github.io/eu-compliance-agentic-web/invoice-node/invoice_compliance",
+      "label": "EUFlow XRechnung 3.0.2 Node"
+    }
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

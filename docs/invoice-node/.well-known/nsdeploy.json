@@ -1,0 +1,24 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "invoice_compliance",
+      "front_man": "xrechnung_auditor",
+      "aliases": [
+        "invoice_compliance",
+        "xrechnung_auditor"
+      ],
+      "url": "invoice_compliance"
+    }
+  ],
+  "imports": [
+    {
+      "slot": "consult_cra_peer",
+      "default_url": "https://ngrey9.github.io/eu-compliance-agentic-web/cra-peer/cra_triage",
+      "label": "CRAGuard ENISA 24h Peer"
+    }
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

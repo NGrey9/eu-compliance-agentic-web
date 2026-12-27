@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "invoice_compliance": {
+      "consult_cra_peer": "https://ngrey9.github.io/eu-compliance-agentic-web/cra-peer/cra_triage"
+    }
+  }
+}
