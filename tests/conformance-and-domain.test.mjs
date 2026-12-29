@@ -818,12 +818,76 @@ test("Full Agentic Loop (P1/P3/P4): Multi-agent hand-off from xrechnung_auditor 
 test("Bridge Files: Both action-bridge.html files exist and expose only read-only actions", async () => {
   const b1 = await readFile(path.join(INVOICE_DIR, "bridge", "bridge.js"), "utf8");
   const b2 = await readFile(path.join(CRA_DIR, "bridge", "bridge.js"), "utf8");
+  const m1 = await readJson(path.join(INVOICE_DIR, "bridge", "agent-manifest.json"));
+  const m2 = await readJson(path.join(CRA_DIR, "bridge", "agent-manifest.json"));
+  const sr1 = await readFile(path.join(INVOICE_DIR, "shared-reads.js"), "utf8");
+  const sr2 = await readFile(path.join(CRA_DIR, "shared-reads.js"), "utf8");
+
+  assert.equal(m1.networks[0].name, "invoice_compliance");
+  assert.equal(m1.actions.version, 1);
+  assert.equal(m1.actions.module, "./bridge.js");
+  assert.equal(m2.networks[0].name, "cra_triage");
+  assert.equal(m2.actions.version, 1);
+  assert.equal(m2.actions.module, "./bridge.js");
+
+  assert.ok(b1.includes("nsdeploy-actions-v1"));
+  assert.ok(b1.includes('type: "ready"'));
   assert.ok(b1.includes("audit_xrechnung_xml"));
   assert.ok(b1.includes("check_leitweg_id"));
   assert.equal(/issue_credit_note_draft\s*:/.test(b1), false);
+  assert.equal(/effect["']?\s*:\s*["'](?:write|irreversible)["']/.test(b1 + sr1), false);
+
+  assert.ok(b2.includes("nsdeploy-actions-v1"));
+  assert.ok(b2.includes('type: "ready"'));
   assert.ok(b2.includes("score_sbom_readiness"));
   assert.ok(b2.includes("compute_enisa_deadlines"));
   assert.equal(/lock_advisory_dossier\s*:/.test(b2), false);
+  assert.equal(/effect["']?\s*:\s*["'](?:write|irreversible)["']/.test(b2 + sr2), false);
+});
+
+test("Bridge Registration & Grounding Limits: Both nodes export standard bridge registerActions and honest cannot-do grounding rules", async () => {
+  const mod1 = await import("../docs/invoice-node/bridge/bridge.js");
+  const mod2 = await import("../docs/cra-peer/bridge/bridge.js");
+
+  assert.equal(mod1.BRIDGE_PROTOCOL, "nsdeploy-actions-v1");
+  assert.equal(mod2.BRIDGE_PROTOCOL, "nsdeploy-actions-v1");
+
+  const reg1 = [];
+  mod1.registerActions({ register: (d) => reg1.push(d) });
+  assert.deepEqual(
+    reg1.map((d) => d.name),
+    ["audit_xrechnung_xml", "check_leitweg_id"]
+  );
+  for (const d of reg1) {
+    assert.equal(d.effect, "read");
+    assert.equal(d.availability, "bridge");
+    assert.ok(d.callerOrigins.includes("*"));
+  }
+
+  const reg2 = [];
+  mod2.registerActions({ register: (d) => reg2.push(d) });
+  assert.deepEqual(
+    reg2.map((d) => d.name),
+    ["score_sbom_readiness", "compute_enisa_deadlines"]
+  );
+  for (const d of reg2) {
+    assert.equal(d.effect, "read");
+    assert.equal(d.availability, "bridge");
+    assert.ok(d.callerOrigins.includes("*"));
+  }
+
+  // Verify honest grounding limits (cannot / does not) in commondefs.replacement_strings.grounding_rules
+  const net1 = await readJson(path.join(INVOICE_DIR, "networks", "invoice_compliance.network.json"));
+  const net2 = await readJson(path.join(CRA_DIR, "networks", "cra_triage.network.json"));
+  for (const [label, net] of [
+    ["invoice_compliance", net1],
+    ["cra_triage", net2],
+  ]) {
+    const rules = net.commondefs?.replacement_strings?.grounding_rules;
+    assert.equal(typeof rules, "string", `${label} must publish commondefs.replacement_strings.grounding_rules`);
+    assert.match(rules, /\bcannot\b/i, `${label} grounding_rules must explicitly state what the agent cannot do`);
+    assert.match(rules, /\bdoes not\b/i, `${label} grounding_rules must explicitly state scope limits`);
+  }
 });
 
 test("Discovery Files: .well-known/nsdeploy.json matches manifest linking metadata for both nodes", async () => {

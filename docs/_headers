@@ -10,6 +10,9 @@
 /invoice-node/.well-known/nsdeploy.json
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
+/invoice-node/bridge/agent-manifest.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8
 /cra-peer/agent-manifest.json
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
@@ -20,6 +23,9 @@
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
 /cra-peer/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8
+/cra-peer/bridge/agent-manifest.json
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
 /agent-manifest.json

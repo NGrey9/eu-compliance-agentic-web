@@ -72,10 +72,12 @@ def verify_subpath_cors_artifacts(base_url: str):
         "invoice-node/links.json",
         "invoice-node/networks/invoice_compliance.network.json",
         "invoice-node/.well-known/nsdeploy.json",
+        "invoice-node/bridge/agent-manifest.json",
         "cra-peer/agent-manifest.json",
         "cra-peer/links.json",
         "cra-peer/networks/cra_triage.network.json",
         "cra-peer/.well-known/nsdeploy.json",
+        "cra-peer/bridge/agent-manifest.json",
     ]
     for rel in artifacts:
         url = f"{base_url}{rel}"
@@ -210,6 +212,135 @@ def launch_browser(p):
     raise RuntimeError("No Chromium/Chrome/Edge executable available for Playwright")
 
 
+def audit_action_bridge(browser, base_url: str, node_name: str, expected_actions: list[str], forbidden_action: str, sample_call: dict):
+    """
+    Verifies the standard Open Agentic Web `nsdeploy-actions-v1` iframe bridge handshake:
+    - Hidden iframe loads `<node>/bridge/action-bridge.html` with `sandbox="allow-scripts allow-same-origin"`
+    - Bridge immediately emits `{ protocol: "nsdeploy-actions-v1", type: "ready" }`
+    - `connect` transfers MessagePort; `catalog` lists read-only actions; `execute` runs a live read
+    - Local-only irreversible action is rejected; legacy `eucompliancemesh-bridge/v1` remains working
+    - Zero console errors, zero page errors, zero HTTP >= 400, zero external requests
+    """
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    console_errors = []
+    page_errors = []
+    failed_requests = []
+    bad_responses = []
+    external_requests = []
+
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on("requestfailed", lambda req: failed_requests.append(f"{req.method} {req.url}: {req.failure}"))
+    page.on("response", lambda resp: bad_responses.append(f"{resp.status} {resp.url}") if resp.status >= 400 else None)
+    page.on(
+        "request",
+        lambda req: external_requests.append(req.url)
+        if not req.url.startswith(("http://127.0.0.1:", "http://localhost:", "data:", "blob:"))
+        else None,
+    )
+
+    resp = page.goto(base_url, wait_until="networkidle", timeout=20000)
+    assert resp is not None and resp.status == 200
+    bridge_url = f"{base_url}{node_name}/bridge/action-bridge.html"
+
+    res = page.evaluate(
+        """async ({ bridgeUrl, forbiddenAction, sampleCall }) => {
+          const protocol = "nsdeploy-actions-v1";
+          const origin = new URL(bridgeUrl).origin;
+          const t0 = performance.now();
+
+          let frame;
+          const readyData = await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error("Timed out waiting for nsdeploy-actions-v1 ready")), 5000);
+            const onMsg = (event) => {
+              if (event.source === frame?.contentWindow && event.origin === origin && event.data?.protocol === protocol && event.data?.type === "ready") {
+                clearTimeout(timer);
+                window.removeEventListener("message", onMsg);
+                resolve({ data: event.data, elapsedMs: Math.round(performance.now() - t0) });
+              }
+            };
+            window.addEventListener("message", onMsg);
+            frame = document.createElement("iframe");
+            frame.hidden = true;
+            frame.sandbox = "allow-scripts allow-same-origin";
+            frame.src = bridgeUrl;
+            document.body.append(frame);
+          });
+
+          const channel = new MessageChannel();
+          const port = channel.port1;
+          const pending = new Map();
+          let seq = 0;
+          port.onmessage = ({ data }) => {
+            const p = pending.get(data?.id);
+            if (!p) return;
+            pending.delete(data.id);
+            p.resolve(data);
+          };
+          port.start();
+
+          const rpc = (type, payload = {}) => new Promise((resolve, reject) => {
+            const id = ++seq;
+            const timer = setTimeout(() => reject(new Error(`RPC timeout: ${type}`)), 5000);
+            pending.set(id, { resolve: (v) => { clearTimeout(timer); resolve(v); } });
+            port.postMessage({ ...payload, id, type });
+          });
+
+          frame.contentWindow.postMessage({ protocol, type: "connect" }, origin, [channel.port2]);
+
+          const catalog = await rpc("catalog");
+          const execOk = await rpc("execute", { name: sampleCall.name, args: sampleCall.args, requestId: "req-1", slyData: {} });
+          const execDup = await rpc("execute", { name: sampleCall.name, args: sampleCall.args, requestId: "req-1", slyData: {} });
+          const execForbidden = await rpc("execute", { name: forbiddenAction, args: {}, requestId: "req-2", slyData: {} });
+
+          // Backward-compatible legacy eucompliancemesh-bridge/v1 list check
+          const legacyList = await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error("Legacy list timeout")), 5000);
+            const onLegacy = (event) => {
+              if (event.source === frame.contentWindow && event.data?.protocol === "eucompliancemesh-bridge/v1" && event.data?.id === "legacy-1") {
+                clearTimeout(timer);
+                window.removeEventListener("message", onLegacy);
+                resolve(event.data);
+              }
+            };
+            window.addEventListener("message", onLegacy);
+            frame.contentWindow.postMessage({ protocol: "eucompliancemesh-bridge/v1", id: "legacy-1", type: "list" }, origin);
+          });
+
+          port.close();
+          frame.remove();
+          return { readyData, catalog, execOk, execDup, execForbidden, legacyList };
+        }""",
+        {"bridgeUrl": bridge_url, "forbiddenAction": forbidden_action, "sampleCall": sample_call},
+    )
+
+    assert res["readyData"]["data"] == {"protocol": "nsdeploy-actions-v1", "type": "ready"}
+    assert res["catalog"]["ok"] is True
+    names = [a["name"] for a in res["catalog"]["value"]]
+    assert names == expected_actions, f"{node_name}: expected catalog {expected_actions}, got {names}"
+    assert all(a["effect"] == "read" and a["availability"] == "bridge" for a in res["catalog"]["value"])
+    assert res["execOk"]["ok"] is True and res["execOk"]["value"]["ok"] is True
+    assert res["execDup"]["ok"] is False, f"{node_name}: duplicate requestId must be rejected"
+    assert res["execForbidden"]["ok"] is False, f"{node_name}: irreversible action must be rejected on bridge"
+    assert res["legacyList"]["ok"] is True and [a["name"] for a in res["legacyList"]["actions"]] == expected_actions
+
+    assert not console_errors, f"bridge {node_name}: console errors: {console_errors}"
+    assert not page_errors, f"bridge {node_name}: page errors: {page_errors}"
+    assert not failed_requests, f"bridge {node_name}: failed requests: {failed_requests}"
+    assert not bad_responses, f"bridge {node_name}: HTTP >= 400: {bad_responses}"
+    assert not external_requests, f"bridge {node_name}: external requests: {external_requests}"
+
+    context.close()
+    return {
+        "bridge": node_name,
+        "ready_ms": res["readyData"]["elapsedMs"],
+        "catalog": names,
+        "legacy_compat": True,
+        "console_errors": 0,
+    }
+
+
 def main():
     proc, base_url = start_subpath_server()
     try:
@@ -220,9 +351,35 @@ def main():
             report.extend(audit_page(browser, "portal", base_url, is_node=False))
             report.extend(audit_page(browser, "invoice-node", f"{base_url}invoice-node/", is_node=True, node_kind="invoice"))
             report.extend(audit_page(browser, "cra-peer", f"{base_url}cra-peer/", is_node=True, node_kind="cra"))
+            bridge_checks = [
+                audit_action_bridge(
+                    browser,
+                    base_url,
+                    "invoice-node",
+                    ["audit_xrechnung_xml", "check_leitweg_id"],
+                    "issue_credit_note_draft",
+                    {"name": "check_leitweg_id", "args": {"leitwegId": "04011000-1234512345-06"}},
+                ),
+                audit_action_bridge(
+                    browser,
+                    base_url,
+                    "cra-peer",
+                    ["score_sbom_readiness", "compute_enisa_deadlines"],
+                    "lock_advisory_dossier",
+                    {
+                        "name": "compute_enisa_deadlines",
+                        "args": {
+                            "awarenessUtc": "2027-01-08T08:00:00Z",
+                            "cveId": "CVE-2026-41902",
+                            "activelyExploited": True,
+                            "memberState": "DE",
+                        },
+                    },
+                ),
+            ]
             browser.close()
             assert len(report) == 6, f"Expected 6 checks, got {len(report)}"
-            print(json.dumps({"status": "PASS", "subpath": SUBPATH, "passed": len(report), "checks": report}, indent=2))
+            print(json.dumps({"status": "PASS", "subpath": SUBPATH, "passed": len(report), "checks": report, "bridge_checks": bridge_checks}, indent=2))
     finally:
         proc.terminate()
         try:

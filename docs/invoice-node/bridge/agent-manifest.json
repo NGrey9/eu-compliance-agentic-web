@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "invoice_compliance"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge.js"
+  }
+}

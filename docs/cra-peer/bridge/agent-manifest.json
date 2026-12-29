@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "cra_triage"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge.js"
+  }
+}
