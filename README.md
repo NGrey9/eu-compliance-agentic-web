@@ -130,6 +130,16 @@ python tests/playwright-audit.py
 - In **BYOK Live** mode, visitor messages and grounded tool results are sent directly from your browser to the LLM provider you select (default: `https://api.otari.ai/api/v1`). Your API key is held in tab memory only (never stored in cookies, URLs, or server logs) and can be cleared anytime via **Clear Key** or closing the tab.
 - Cross-origin peer delegation runs the peer's declarative `.network.json` locally in your browser on your chosen LLM router and only after you approve the Consent Card; peer sites never receive your API key or blocked `sly_data` fields.
 
+## Standalone Production Toolkits & Commercial Pro Packs (VeriStack Studio)
+
+Want to deploy either compliance node standalone in CI/CD, ERP pipelines, or self-hosted security ops? Explore the full MIT open-core repositories and optional one-time **Polar.sh Pro Packs** powering `EUComplianceMesh`:
+
+- **EUFlow E-Invoice (`v1.1.1` — Germany 2027 XRechnung 3.0.2, ZUGFeRD 2.3 PDF/A-3B, GoBD WAL & DATEV EXTF):**
+  [Live Browser Workbench](https://ngrey9.github.io/euflow-einvoice/) · [GitHub Repo (MIT)](https://github.com/NGrey9/euflow-einvoice) · [Solo Pro (`$49`)](https://buy.polar.sh/polar_cl_Ecg7jBMaMuCuO8c88FbUi8gv3fRfF7Ih168TK2LUhVG) · [Team & ERP (`$149`)](https://buy.polar.sh/polar_cl_hSkScguYzT1T7E9G771Du2MqtoK9DiWVBnffI1geyzY)
+- **CRAGuard (`v1.1.1` — Zero-Dependency Rust CLI, CycloneDX 1.6 / OpenVEX v0.2.0 & 24h ENISA Hub):**
+  [Live Browser Studio](https://ngrey9.github.io/craguard/) · [GitHub Repo (MIT)](https://github.com/NGrey9/craguard) · [Indie Pro (`$49`)](https://buy.polar.sh/polar_cl_rkZydixJXerDisAccHGmJJnWnSppFGsuSI5vt4eA1JU) · [Team CI (`$149`)](https://buy.polar.sh/polar_cl_EspE4Y0w5jDkROFKunZtbQCoq6T9cqrluxIjs0kPsHI)
+- **VeriStack Studio Catalog & Fixed-Price EU Compliance Sprints:** [https://ngrey9.github.io/veristack-studio/](https://ngrey9.github.io/veristack-studio/)
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](./LICENSE) — Copyright 2026 Nguyen Thanh Nhan / VeriStack Studio (NGrey9).
